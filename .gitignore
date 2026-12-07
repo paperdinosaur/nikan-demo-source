@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+.runtime/
+catalog.local.json
+/public/local-reader/
+*.log

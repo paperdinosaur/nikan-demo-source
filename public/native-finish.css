@@ -1,0 +1,79 @@
+.native-icon {
+  display: inline-block;
+  background: currentColor;
+  mask: var(--native-mark) center / contain no-repeat;
+}
+
+[data-icon="menu"] > .native-icon { --native-mark: url("/native/android/menu.png"); }
+[data-icon="back"] > .native-icon { --native-mark: url("/native/android/back.png"); }
+[data-icon="close"] > .native-icon { --native-mark: url("/native/android/dismiss.png"); }
+[data-icon="search"] > .native-icon { --native-mark: url("/native/android/search.png"); }
+[data-icon="invite"] > .native-icon { --native-mark: url("/native/android/invite.png"); }
+[data-icon="write"] > .native-icon { --native-mark: url("/native/android/write.png"); }
+[data-icon="share"] > .native-icon { --native-mark: url("/native/android/share.png"); }
+[data-icon="headphones"] > .native-icon { --native-mark: url("/native/android/headphones.png"); }
+[data-icon="authorMore"] > .native-icon { --native-mark: url("/native/android/author-more.png"); }
+[data-icon="more"] > .native-icon { --native-mark: url("/native/android/more.png"); }
+[data-icon="agree"] > .native-icon { --native-mark: url("/native/android/feed-agree.png"); }
+[data-icon="star"] > .native-icon { --native-mark: url("/native/android/feed-star.png"); }
+[data-icon="comment"] > .native-icon { --native-mark: url("/native/android/feed-comment.png"); }
+[data-icon="disagree"] > .native-icon { --native-mark: url("/native/android/answer-disagree.png"); }
+.answer-tools [data-icon="agree"] > .native-icon { --native-mark: url("/native/android/answer-agree.png"); }
+.answer-tools [data-icon="star"] > .native-icon { --native-mark: url("/native/android/answer-star.png"); }
+
+.channel-listen > span {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+  background: currentColor;
+  mask: url("/native/android/listen-glyph.png") center / contain no-repeat;
+}
+.channel-vip {
+  position: absolute;
+  left: calc(2em - 3px);
+  top: 2px;
+  width: 20px;
+  height: 14px;
+  background: url("/native/android/vip.png") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.bottom-nav .native-tab > span {
+  background: currentColor;
+  mask: var(--tab-mark) center / contain no-repeat;
+}
+.bottom-nav [data-nav="feed"] { --tab-mark: url("/native/tab-home.png"); }
+.bottom-nav [data-nav="feed"][aria-current="page"] { --tab-mark: url("/native/android/home-selected.png"); }
+.bottom-nav [data-nav="kanshan"] { --tab-mark: url("/native/android/kanshan.png"); }
+.bottom-nav [data-nav="kanshan"][aria-current="page"] { --tab-mark: url("/native/tab-kanshan-on.png"); }
+.bottom-nav .messages-tab { --tab-mark: url("/native/android/messages.png"); }
+.bottom-nav .profile-avatar { display: block; border-radius: 4px; }
+.bottom-nav [data-profile-mark] { display: grid; width: 26px; height: 26px; place-items: center; }
+.bottom-nav [data-profile-mark] .icon { width: 24px; height: 24px; }
+:root[data-theme="dark"] .bottom-nav [data-nav="feed"][aria-current="page"] { --tab-mark: url("/native/tab-home-on.png"); }
+:root[data-theme="dark"] .bottom-nav [data-nav="kanshan"]:not([aria-current]) { --tab-mark: url("/native/tab-kanshan.png"); }
+.bottom-nav .compose > span {
+  width: 48px;
+  height: 38px;
+  background: url("/native/android/compose.png") center / contain no-repeat;
+  mask: none;
+}
+:root[data-theme="dark"] .bottom-nav .compose > span { background-image: url("/native/tab-compose.png"); }
+
+:is(.desktop-header, .feed-chrome, .story-actions, .reading, .bottom-nav, .drawer-body, .kanshan-page) :is(button, input):disabled {
+  color: var(--inactive-ink);
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.search:has(input:disabled) { color: var(--inactive-ink); }
+.search input:disabled::placeholder { color: var(--inactive-ink); opacity: 1; }
+.search button:disabled, .reading .author-follow:disabled { background: var(--surface-up); }
+.bottom-nav .compose:disabled > span, .channels button:disabled .channel-vip { filter: grayscale(1); }
+
+@media (max-width: 829px) {
+  .channels button[aria-pressed="true"]::after {
+    background: currentColor;
+    mask: url("/native/android/recommend-line.png") center / 100% 100% no-repeat;
+  }
+}
