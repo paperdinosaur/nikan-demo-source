@@ -9,7 +9,6 @@ export function bindOnboarding({ enterFeed, finish, showFingertip }) {
   const entry = dialog.querySelector('[data-tour-finish]');
   const hint = dialog.querySelector('[data-tour-enter-hint]');
   const close = dialog.querySelector('[data-close-tour]');
-  const skip = dialog.querySelector('[data-context-skip]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 830px)');
   const spotlight = document.getElementById('spotlight');
@@ -93,9 +92,10 @@ export function bindOnboarding({ enterFeed, finish, showFingertip }) {
 
   function showPanel(panel) {
     dialog.dataset.step = panel;
+    if (panel.startsWith('context-')) dialog.setAttribute('closedby', 'none');
+    else dialog.removeAttribute('closedby');
     for (const part of dialog.querySelectorAll('[data-tour-panel]')) part.hidden = part.dataset.tourPanel !== panel;
     close.hidden = !replay || panel !== 'splash';
-    skip.hidden = !panel.startsWith('context-');
     dialog.scrollTop = 0;
     dialog.querySelector('[data-tour-panel]:not([hidden]) [data-context-title]')?.focus({ preventScroll: true });
   }
@@ -173,17 +173,17 @@ export function bindOnboarding({ enterFeed, finish, showFingertip }) {
     } else if (panel.startsWith('context-')) {
       if (event.target.closest('[data-context-next]')) {
         showPanel('context-' + (Number(panel.slice(8)) + 1));
-      } else if (event.target.closest('[data-context-enter], [data-context-skip]') && !dialog.hasAttribute('data-leaving-context')) {
+      } else if (event.target.closest('[data-context-enter]') && !dialog.hasAttribute('data-leaving-context')) {
         dialog.setAttribute('data-leaving-context', '');
         phaseTimer = setTimeout(() => completeEntry(true), motion.matches ? 0 : 240);
       }
     } else if (replay && event.target.closest('[data-close-tour]')) dialog.close();
   });
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && dialog.dataset.step.startsWith('context-')) event.preventDefault();
+  });
   dialog.addEventListener('cancel', event => {
-    if (dialog.dataset.step.startsWith('context-')) {
-      event.preventDefault();
-      completeEntry(true);
-    } else if (!replay) event.preventDefault();
+    if (!replay || dialog.dataset.step.startsWith('context-')) event.preventDefault();
   });
   dialog.addEventListener('close', () => {
     run += 1;

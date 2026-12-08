@@ -640,7 +640,7 @@ html:has(#spotlight:not([hidden])) { overflow: hidden; }
 .context-panel .center, .context-panel.center { text-align: center; }
 .context-panel .diagram { width: 100%; height: auto; display: block; overflow: visible; }
 .context-panel .arrow-block { margin-top: auto; }
-.context-panel .arrow { width: 24px; color: #1769df; display: block; }
+.context-panel .arrow { width: 27px; color: #1772f6; display: block; }
 .context-panel .down { width: 24px; color: #8a9eb8; display: block; margin: 0 auto; }
 .context-panel.p1 { gap: clamp(14px, 2.5dvh, 20px); }
 .context-panel.p1 .space { height: clamp(6px, 4dvh, 28px); }
@@ -668,9 +668,12 @@ html:has(#spotlight:not([hidden])) { overflow: hidden; }
   display: grid; place-items: center; margin-inline-start: auto;
   width: 44px; height: 44px; border-radius: 6px;
 }
-.context-skip {
-  position: absolute; inset: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto auto;
-  min-height: 40px; padding-inline: 10px; color: #606571; font-size: 13px;
+@media (prefers-reduced-motion: no-preference) {
+  .context-next .arrow { animation: context-arrow-forward 1.55s ease-in-out infinite; }
+  @keyframes context-arrow-forward {
+    0%, 36%, 100% { transform: translateX(0); }
+    68% { transform: translateX(5px); }
+  }
 }
 @media (max-height: 760px) {
   .context-panel { padding-block-start: 44px; gap: 12px; }
@@ -686,14 +689,34 @@ html:has(#spotlight:not([hidden])) { overflow: hidden; }
   opacity: calc(1 - var(--fingertip-pull, 0));
 }
 .fingertip-guide > p { font-size: 21px; font-weight: 500; }
-.fingertip-guide .fingertip-copy { font-size: 14px; font-weight: 400; color: var(--muted); }
+.fingertip-guide .fingertip-copy { font-family: var(--type); font-size: 14px; font-weight: 400; letter-spacing: .09em; color: var(--muted); }
 .fingertip-direction { width: 48px; height: clamp(96px, 20dvh, 140px); display: block; }
 .fingertip-guide button { pointer-events: auto; color: var(--muted); min-height: 36px; padding-inline: 12px; font-size: 13px; }
 .fingertip-desktop { display: none; }
 @media (min-width: 830px) {
   .fingertip-phone { display: none; }
   .fingertip-desktop { display: block; }
-  .fingertip-guide { min-height: 240px; }
+  .feed-main:has(> .fingertip-guide:not([hidden])) { isolation: auto; }
+  .fingertip-guide {
+    position: fixed; inset: 0; z-index: 30; min-height: 100dvh; pointer-events: auto;
+    gap: 16px; background: color-mix(in srgb, var(--surface) 69%, transparent);
+    backdrop-filter: blur(10px); overscroll-behavior: contain;
+    font-family: "Context Title Serif", "Songti SC", SimSun, serif;
+  }
+  .fingertip-guide > .fingertip-desktop { font-size: 27px; }
+  .fingertip-guide .fingertip-copy { font-size: 16px; }
+  .fingertip-guide [data-skip-fingertip] { display: none; }
+  .fingertip-guide .fingertip-pull-button {
+    display: grid; place-items: center; width: 64px; height: 64px; padding: 0;
+    border: 1px solid var(--accent-veil); border-radius: 50%;
+    color: var(--accent); background: var(--surface); cursor: grab; touch-action: none;
+    transform: translateY(var(--desktop-pull-distance, 0px));
+  }
+  .fingertip-guide .fingertip-pull-button:active { cursor: grabbing; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fingertip-pull-button:not(:active) svg { animation: fingertip-down 1.2s ease-in-out 2; }
+    @keyframes fingertip-down { 50% { transform: translateY(6px); } }
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   #onboarding[data-leaving-context] { animation: context-to-feed 240ms ease-out forwards; }
@@ -705,6 +728,10 @@ html:has(#spotlight:not([hidden])) { overflow: hidden; }
 .context-panel .archive-caption { font-weight: 500; }
 .context-panel .archive-space { height: 4px; }
 .context-panel .archive-bridge { font-size: 13px; font-weight: 500; }
+.context-panel .archive-limit {
+  border-top: 1px solid #eceef1; padding-block-start: 9px; color: #606571; font-size: 13px; line-height: 1.55;
+}
+.context-panel .archive-invitation { color: #334b72; font-size: 18px; line-height: 1.4; }
 .context-panel .history-copy { font-size: 13px; }
 .context-panel .mechanism-copy { font-size: 13px; color: #444; }
 .archive-bar-1 { width: 100%; }

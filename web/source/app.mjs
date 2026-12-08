@@ -38,7 +38,10 @@ const onboarding = bindOnboarding({
   finish: () => { visitor.ui.tourSeen = tourVersion; persist(); },
   showFingertip: replay => {
     const hint = screen.querySelector('[data-fingertip]');
-    if (hint && (replay || !visitor.ui.fingertipSeen)) hint.hidden = false;
+    if (hint && (replay || !visitor.ui.fingertipSeen)) {
+      hint.hidden = false;
+      if (desktopLayout.matches) hint.querySelector('[data-desktop-pull]').focus({ preventScroll: true });
+    }
   },
 });
 void onboarding.start();
@@ -261,13 +264,18 @@ function renderFeed() {
       <section id="feed-list" aria-label="推荐内容"></section>
       <aside class="fingertip-guide" data-fingertip aria-label="刷新提示" hidden>
         <p class="fingertip-phone">轻轻往下一拉。</p>
-        <p class="fingertip-desktop">点推荐栏右侧的「刷新」。</p>
+        <p class="fingertip-desktop">往下拉，试着刷一次。</p>
+        <button class="fingertip-desktop fingertip-pull-button" type="button" data-refresh data-desktop-pull aria-label="下拉或点击刷新推荐">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v15m-6-6 6 6 6-6"/>
+          </svg>
+        </button>
         <svg class="fingertip-phone fingertip-direction" viewBox="0 0 48 140" aria-hidden="true">
           <circle cx="24" cy="16" r="13" fill="#1769df" fill-opacity=".1" stroke="#1769df" stroke-opacity=".4"/>
           <path d="M24 36v73m-9-10 9 10 9-10" fill="none" stroke="#1769df" stroke-dasharray="5 5" stroke-linecap="round" stroke-width="1.8"/>
           <circle cx="24" cy="121" r="18" fill="#1769df" fill-opacity=".08" stroke="#1769df" stroke-opacity=".3"/>
         </svg>
-        <p class="fingertip-copy">所有复杂的劳动，<br>都藏在这个简单的动作背后。</p>
+        <p class="fingertip-copy">所有复杂的劳动<br>都藏在这个简单的动作背后</p>
         <button type="button" data-skip-fingertip>跳过</button>
       </aside>
       <button class="more" type="button" data-more><span class="load-spinner" aria-hidden="true"></span>加载更多</button>
@@ -281,6 +289,30 @@ function setFingertipPull(distance) {
     '--fingertip-pull', Math.max(0, Math.min(1, distance / pullThreshold))
   );
 }
+
+let desktopPull;
+screen.addEventListener('pointerdown', event => {
+  const handle = event.target.closest('[data-desktop-pull]');
+  if (!handle || !desktopLayout.matches || event.button !== 0) return;
+  desktopPull = { handle, id: event.pointerId, start: event.clientY };
+  handle.setPointerCapture(event.pointerId);
+});
+
+screen.addEventListener('pointermove', event => {
+  if (desktopPull?.id !== event.pointerId) return;
+  const distance = Math.max(0, Math.min(pullThreshold, event.clientY - desktopPull.start));
+  desktopPull.handle.style.setProperty('--desktop-pull-distance', `${distance}px`);
+});
+
+function endDesktopPull(event) {
+  if (desktopPull?.id !== event.pointerId) return;
+  const { handle, start } = desktopPull;
+  desktopPull = undefined;
+  handle.style.removeProperty('--desktop-pull-distance');
+  if (event.type === 'pointerup' && event.clientY - start >= pullThreshold) void loadWave('refresh');
+}
+screen.addEventListener('pointerup', endDesktopPull);
+screen.addEventListener('pointercancel', endDesktopPull);
 
 function dismissFingertip() {
   const hint = screen.querySelector('[data-fingertip]:not([hidden])');
