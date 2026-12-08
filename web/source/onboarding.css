@@ -6,14 +6,6 @@
 .source-tag .discovery-mark { vertical-align: middle; }
 
 
-.feed-refresh[data-phase="discovery"]:not([data-gesture]) {
-  grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 6px;
-}
-.feed-refresh[data-phase="discovery"]:not([data-gesture]) .refresh-figure {
-  display: block; visibility: visible; width: 36px; height: 28px;
-  background: url("/brand/refresh-discovery.png") 75% center / 500% 100% no-repeat;
-}
-.feed-refresh[data-phase="discovery"]:not([data-gesture]) .refresh-feedback { padding-inline: 0; }
 .feed-refresh:is([data-phase="loading"], [data-phase="discovery"][data-gesture]) .refresh-figure {
   position: relative; display: block; width: 56px; height: 44px;
   background: url("/brand/refresh-loading-light.png") center / contain no-repeat;

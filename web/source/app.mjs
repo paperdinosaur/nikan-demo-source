@@ -388,14 +388,8 @@ function watchDiscoveryArrival(card) {
   }
 }
 
-async function settleRefresh(cycle, indicator, phase, text, animateMark) {
-  const desktop = desktopLayout.matches;
-  if (animateMark) {
-    await waitForBeat(desktop ? gestureBeat : mobileDiscoveryBeat);
-    if (!isCurrentRefresh(cycle, indicator)) return;
-    feedPhase(phase, text, feedbackBand);
-  }
-  await waitForBeat(desktop ? feedbackBeat : mobileFeedbackBeat);
+async function settleRefresh(cycle, indicator) {
+  await waitForBeat(desktopLayout.matches ? feedbackBeat : mobileFeedbackBeat);
   if (isCurrentRefresh(cycle, indicator)) {
     feedPhase('idle');
     scheduleProfileTip();
@@ -507,14 +501,23 @@ async function loadWave(kind) {
     if (refresh && catalog.unavailable) {
       const message = '推荐暂未载入，请稍后再试';
       feedPhase('error', message, feedbackBand);
-      void settleRefresh(cycle, indicator, 'error', message, false);
+      void settleRefresh(cycle, indicator);
       return;
     }
     const appendFrom = refresh ? 0 : visitor.feed.rows.length;
-    const batch = applyBatch(catalog, visitor, kind, Date.now());
+    // Keep the discovery pending until its refresh animation has finished.
+    const next = refresh ? { ...visitor, feed: { ...visitor.feed }, seen: [...visitor.seen] } : visitor;
+    const batch = applyBatch(catalog, next, kind, Date.now());
     const fresh = batch?.chosen;
+    if (refresh && fresh && !reducedMotion.matches) {
+      feedPhase('discovery', '', loadingBand, true);
+      await waitForBeat(desktopLayout.matches ? gestureBeat : mobileDiscoveryBeat);
+      if (!isCurrentRefresh(cycle, indicator) || snapshot !== visitor.feed.version) return;
+    }
     if (batch) {
       if (refresh) {
+        visitor.feed = next.feed;
+        visitor.seen = next.seen;
         visitor.feed.scroll = 0;
         visitor.feed.anchor = null;
       }
@@ -525,13 +528,12 @@ async function loadWave(kind) {
     }
     if (refresh) {
       const phase = batch?.chosen ? 'discovery' : 'success';
-      const animateMark = Boolean(fresh) && !reducedMotion.matches;
       let message = batch?.count ? `已更新 ${batch.count} 条推荐` : '暂时没有新的推荐';
       if (fresh) message = '这次有一条新发现';
       else if (batch?.count === batchSize) message = ordinaryRefreshCopy[(visitor.feed.refreshes - 1) % ordinaryRefreshCopy.length];
-      feedPhase(phase, message, animateMark ? loadingBand : feedbackBand, animateMark);
+      feedPhase(phase, message, feedbackBand);
       if (fresh) watchDiscoveryArrival(screen.querySelector('[data-discovery][data-new="true"]'));
-      void settleRefresh(cycle, indicator, phase, message, animateMark);
+      void settleRefresh(cycle, indicator);
     }
   } finally {
     more?.removeAttribute('aria-busy');
