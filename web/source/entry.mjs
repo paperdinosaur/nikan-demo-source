@@ -100,10 +100,15 @@ export function bindOnboarding({ enterFeed, finish, showFingertip }) {
     dialog.querySelector('[data-tour-panel]:not([hidden]) [data-context-title]')?.focus({ preventScroll: true });
   }
 
+  function isFullscreen() {
+    return Boolean(document.fullscreenElement) ||
+      (Math.abs(innerWidth - screen.width) <= 2 && Math.abs(innerHeight - screen.height) <= 2);
+  }
+
   function start(reopening = false) {
     if (dialog.open || !spotlight.hidden) return;
     replay = reopening;
-    if (!reopening && desktop.matches && !document.fullscreenElement) {
+    if (!reopening && desktop.matches && !isFullscreen()) {
       showPanel('fullscreen');
       dialog.showModal();
       (motion.matches ? fullscreen : dialog).focus({ preventScroll: true });
@@ -156,7 +161,7 @@ export function bindOnboarding({ enterFeed, finish, showFingertip }) {
   dialog.addEventListener('click', event => {
     const panel = dialog.dataset.step;
     if (panel === 'fullscreen' && event.target.closest('[data-tour-fullscreen]')) {
-      if (document.fullscreenEnabled) void document.documentElement.requestFullscreen?.().catch(() => {});
+      if (!isFullscreen() && document.fullscreenEnabled) void document.documentElement.requestFullscreen?.().catch(() => {});
       void playSplash();
     } else if (panel === 'splash' && event.target.closest('[data-tour-finish]') && !entry.disabled) {
       showPanel('logo');
