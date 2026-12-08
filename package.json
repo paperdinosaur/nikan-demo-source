@@ -2,6 +2,13 @@
   "name": "s3-reading-prototype",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=20"},
-  "scripts": {"start": "node server.mjs", "test": "node --test tests/*.test.mjs"}
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "npm run start --prefix web",
+    "test": "node --test tests/*.test.mjs",
+    "build": "npm run build --prefix web",
+    "start:api": "npm run start --prefix api"
+  }
 }
